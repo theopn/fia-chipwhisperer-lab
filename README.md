@@ -35,3 +35,41 @@ Internal operations:
 
 ### Arguments
 
+Above `uv run lab.py` runs the default glitch sweep with repeat=[1,5] and ext_offset=[1,100].
+1 is roughly 8.3ns, so `repeat=5, offset=100` introduces glitch of length 4.15ns at 830ns into the execution.
+It will probably fail, and the lab does 2D search within the range and plot so that you can find the most suitable values.
+
+I know you don't want to open an editor and change the values yourself, so I made them into command line arguments that does 2D search for you:
+
+```sh
+uv run lab.py [--repeat MIN MAX] [--offset MIN MAX] [--tries N]
+```
+
+- `--repeat` : `--repeat 1 10` tries glitch length 1 to 10
+- `--offset`: `--offset 1 100 tries glitch length 1 to 100`
+- `--tries`: number of attempt per combo, default 3
+
+For example, if you try the following:
+
+```sh
+uv run lab.py --repeat 9 14 --offset 1 500 --tries 1
+```
+
+You get a plot that looks like this:
+
+![trial 0](./example/trial-0.jpg)
+
+So we know that repeat=12 is the minimum number of length to reliably glitch.
+Zooming in, I saw a lot of resets but one success in offset=202.
+
+![trial 0](./example/trial-0-zoom.jpg)
+
+Should we try that?
+
+```sh
+uv run lab.py --repeat 12 12 --offset 202 202 --tries 50
+```
+
+![trial 1](./example/trial-1.jpg)
+
+Not bad.
