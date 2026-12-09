@@ -6,8 +6,8 @@ requires-python = ">=3.11,<3.14"
 dependencies = [
     # Same version as the ChipWhisperer git repo used in the original lab.
     "chipwhisperer==7.0.0",
-    "matplotlib",
-    "tqdm",
+    "holoviews",
+    "bokeh",
 ]
 
 [tool.uv]
