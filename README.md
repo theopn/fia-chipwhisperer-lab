@@ -57,7 +57,9 @@ uv run lab.py [--repeat MIN MAX] [--offset MIN MAX] [--tries N]
 - `--offset`: `--offset 1 100 tries glitch length 1 to 100`
 - `--tries`: number of attempt per combo, default 3
 
-For example, if you try the following:
+### My Trial
+
+First, do a wide sweep with tries 1 or 2:
 
 ```sh
 uv run lab.py --repeat 9 14 --offset 1 500 --tries 1
@@ -80,9 +82,42 @@ uv run lab.py --repeat 12 12 --offset 202 202 --tries 50
 
 ![trial 1](./example/trial-1.jpg)
 
-Not bad (12/50).
+Not bad.
+
+Obviously it's non-deterministic, so when I tried 10 minutes later, this combo was doing pretty badly.
 
 ## I want to compile firmware myself
 
-TODO
+```sh
+brew install --cask gcc-arm-embedded
+git clone --depth 1 https://github.com/newaetech/chipwhisperer.git
+cd chipwhisperer/firmware/mcu/simpleserial-glitch
+
+make PLATFORM=CWNANO CRYPTO_TARGET=NONE SS_VER=SS_VER_2_1 -j
+
+cp simpleserial-glitch-CWNANO.hex /path/to/fia-chipwhisperer-lab/firmware/
+```
+
+### What does the firmware do??
+
+From: https://github.com/newaetech/chipwhisperer/blob/develop/firmware/mcu/simpleserial-glitch/simpleserial-glitch.c
+
+```c
+uint8_t glitch_loop(uint8_t* in, uint8_t len)
+#endif
+{
+    volatile uint16_t i, j;
+    volatile uint32_t cnt;
+    cnt = 0;
+    trigger_high();
+    for(i=0; i<50; i++){
+        for(j=0; j<50; j++){
+            cnt++;
+        }
+    }
+    trigger_low();
+    simpleserial_put('r', 4, (uint8_t*)&cnt);
+#if SS_VER == SS_VER_2_1
+    return (cnt != 2500) ? 0x10 : 0x00;
+```
 
