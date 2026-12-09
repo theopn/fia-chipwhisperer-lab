@@ -2,11 +2,14 @@
 
 This is based on Prof. Dave Tian's post: https://davejingtian.org/2026/11/30/voltage-glitching-using-chipwhisperernano/
 
-The repository includes pre-built firmware and one-stop 
+I compiled the firmware myself and turned the Jupyter notebook into a Python code, so all you have to do is:
+
+1. Plug the thingy in
+2. Up arrow, change some values, enter
 
 ## Setup (macOS)
 
-I used `uv` to install all Python packages, so you need that.
+I used `uv` to install all Python packages.
 
 ```sh
 brew install uv libusb
@@ -17,27 +20,32 @@ uv sync
 
 ## Running the Lab
 
-These are non-Jupyter version of Dave's Lab code (https://github.com/daveti/code/blob/main/CS592-FIA_Voltage_Glitching_CWNano.ipynb).
+> [!NOTE]
+> The code in `lab.py` is non-Jupyter version of Dave's Lab code (https://github.com/daveti/code/blob/main/CS592-FIA_Voltage_Glitching_CWNano.ipynb).
+
+Connect the ChipWhispererNano into your computer; USB C-to-C cable doesn't seem to work reliably, so use the one provided with the box and a USB-C adapter if needed (that worked for my Mac Mini).
+
+And run:
 
 ```sh
 uv run lab.py
 ```
 
 Internal operations:
-1. Connect & opens NaNo's capture side (Atmel SAM4S) as `scope` and target (STM32F0) as `target`
+1. Connects to the Nano's capture side (Atmel SAM4S) as `scope` and its target (STM32F0) as `target`
 2. Flashes the firmware to the target
-3. Set up the capture device, resets any leftover data
-4. Print the settings
-5. Runs the target loop once; 2500 is expected from the target
-6. Do the glitch sweep
-7. Turns the glitching off and disconnects
-8. Saves the result and prints a summary
+3. Sets the target clock and defines `reboot_flush()`, which resets the target when it crashes
+4. Prints the settings
+5. Runs the target loop once; 2500 is expected
+6. Does the glitch sweep
+7. Saves the plot to `results/glitch_plot.html` and opens it in your browser
+8. Disconnects
 
 ### Arguments
 
 Above `uv run lab.py` runs the default glitch sweep with repeat=[1,5] and ext_offset=[1,100].
-1 is roughly 8.3ns, so `repeat=5, offset=100` introduces glitch of length 4.15ns at 830ns into the execution.
-It will probably fail, and the lab does 2D search within the range and plot so that you can find the most suitable values.
+1 is roughly 8.3ns, so `repeat=5, offset=100` introduces glitch of length (up to) 41.5ns at (up to) 830ns into the execution.
+It will probably fail, and the point of the lab is to find the optimal length (that is long enough to trigger fault but short enough not to reset the target) and optimal offset by running 2D search.
 
 I know you don't want to open an editor and change the values yourself, so I made them into command line arguments that does 2D search for you:
 
@@ -72,4 +80,9 @@ uv run lab.py --repeat 12 12 --offset 202 202 --tries 50
 
 ![trial 1](./example/trial-1.jpg)
 
-Not bad.
+Not bad (12/50).
+
+## I want to compile firmware myself
+
+TODO
+
