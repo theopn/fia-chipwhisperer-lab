@@ -1,0 +1,14 @@
+[project]
+name = "fia-chipwhisperer-lab"
+version = "0.1.0"
+description = "CS59200-FIA Lab 2: voltage glitching on the ChipWhisperer-Nano (Theo's Version)"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    # Same version as the ChipWhisperer git repo used in the original lab.
+    "chipwhisperer==7.0.0",
+    "matplotlib",
+    "tqdm",
+]
+
+[tool.uv]
+package = false
