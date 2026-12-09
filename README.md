@@ -18,6 +18,24 @@ cd fia-chipwhisperer-lab
 uv sync
 ```
 
+## Setup (NixOS)
+
+1. Add the following `udev` rule package somewhere in your NixOS config
+    ```nix
+    services.udev.packages = [ pkgs.python3Packages.chipwhisperer ];
+    ```
+2. Run the following
+    ```sh
+    git clone https://github.com/theopn/fia-chipwhisperer-lab.git
+    cd fia-chipwhisperer-lab
+    nix develop
+    ```
+3. Instead of `uv run lab.py`, simply do `python lab.py`
+
+## Setup (Other x86 Linux)
+
+TODO
+
 ## Running the Lab
 
 > [!NOTE]
@@ -86,7 +104,7 @@ Not bad.
 
 Obviously it's non-deterministic, so when I tried 10 minutes later, this combo was doing pretty badly.
 
-## I want to compile firmware myself
+## How to build the firmware myself
 
 ```sh
 brew install --cask gcc-arm-embedded
